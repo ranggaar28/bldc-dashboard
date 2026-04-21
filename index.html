@@ -13,29 +13,32 @@
   <button onclick="kirim()">SET</button>
 
   <!-- Firebase -->
-  <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-database.js"></script>
+  <script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
+  import { getDatabase, ref, onValue, set } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-database.js";
 
-  <script>
-    const firebaseConfig = {
-      apiKey: "AIzaSyCRRfWrXVq9fRGt2jlg4U09ck_cD9pOoy8",
-      databaseURL: "https://bldc-motor-default-rtdb.asia-southeast1.firebasedatabase.app"
-    };
+  const firebaseConfig = {
+    apiKey: "AIzaSyCRRfWrXVq9fRGt2jlg4U09ck_cD9pOoy8",
+    databaseURL: "https://bldc-motor-default-rtdb.asia-southeast1.firebasedatabase.app"
+  };
 
-    const app = firebase.initializeApp(firebaseConfig);
-    const db = firebase.database();
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
 
-    // Ambil data realtime
-    db.ref("motor").on("value", (snapshot) => {
-      const data = snapshot.val();
+  // READ
+  onValue(ref(db, "motor"), (snapshot) => {
+    const data = snapshot.val();
+    if (data) {
       document.getElementById("pwm").innerText = data.pwm;
       document.getElementById("rpm").innerText = data.rpm;
-    });
-
-    function kirim() {
-      const nilai = document.getElementById("setpoint").value;
-      db.ref("motor/setpoint").set(Number(nilai));
     }
+  });
+
+  // WRITE
+  window.kirim = function () {
+    const nilai = document.getElementById("setpoint").value;
+    set(ref(db, "motor/setpoint"), Number(nilai));
+  };
   </script>
 </body>
 </html>
